@@ -1,0 +1,197 @@
+{
+  "application": "WebArena-Verified Reddit (Postmill)",
+  "image": "am1n3e/webarena-verified-reddit:0.1.0",
+  "base_url": "http://localhost:9999",
+  "start_state": "home_feed",
+  "state_rule": "Group views by their main regions and available controls. Forum names, post titles, users, search terms, and directory page numbers are values within a template.",
+  "verification": {
+    "method": "Used the visible Postmill controls in Microsoft Edge InPrivate and replayed all transitions in a second InPrivate session. Checked the destination URL and page headings after each action.",
+    "session": "Signed out",
+    "replay_order": [
+      "home_open_directory",
+      "directory_open_forum",
+      "forum_open_thread_comments",
+      "thread_open_author_profile",
+      "profile_open_submission",
+      "thread_return_to_forum",
+      "forum_open_directory",
+      "directory_next_page",
+      "directory_return_home",
+      "home_submit_search",
+      "search_open_result"
+    ]
+  },
+  "states": [
+    {
+      "id": "home_feed",
+      "name": "Home feed",
+      "structure": "Site navigation, Submissions and Comments tabs, feed filter and sort controls, and a Featured forums sidebar.",
+      "example_paths": ["/"]
+    },
+    {
+      "id": "forum_directory",
+      "name": "Forum directory",
+      "structure": "List of forums heading, directory sort controls, linked forum entries with submission counts, and numbered pagination.",
+      "example_paths": ["/forums", "/forums/by_submissions/2"]
+    },
+    {
+      "id": "forum_feed",
+      "name": "Forum feed",
+      "structure": "Forum name heading, forum-specific Submissions and Comments tabs, sorting controls, and a list of post cards with comment links.",
+      "example_paths": ["/f/AskReddit", "/f/relationship_advice"]
+    },
+    {
+      "id": "post_thread",
+      "name": "Post thread",
+      "structure": "Forum breadcrumb, a single post with its title and author, and a Comments section below it.",
+      "example_paths": [
+        "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now",
+        "/f/AskReddit/75124/happy-birthday-askreddit"
+      ]
+    },
+    {
+      "id": "user_profile",
+      "name": "User profile",
+      "structure": "Username heading and an activity list with Overview, Submissions, and Comments tabs.",
+      "example_paths": ["/user/FrankTheBanker76"]
+    },
+    {
+      "id": "search_results",
+      "name": "Search results",
+      "structure": "Search heading, query field, a result count for the submitted query, and a list of matching submissions.",
+      "example_paths": ["/search?q=AskReddit"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "home_open_directory",
+      "source": "home_feed",
+      "target": "forum_directory",
+      "action": "Click Forums in the site header.",
+      "control": { "role": "link", "accessible_name": "Forums", "href": "/forums" },
+      "observation": { "before": "/", "after": "/forums", "headings": ["List of forums"] }
+    },
+    {
+      "id": "directory_open_forum",
+      "source": "forum_directory",
+      "target": "forum_feed",
+      "action": "Click a forum entry in the directory.",
+      "control": { "role": "link", "accessible_name": "AskReddit — AskReddit", "href": "/f/AskReddit" },
+      "observation": { "before": "/forums", "after": "/f/AskReddit", "headings": ["/f/AskReddit"] }
+    },
+    {
+      "id": "forum_open_thread_comments",
+      "source": "forum_feed",
+      "target": "post_thread",
+      "action": "Click the comment count on a post card.",
+      "control": {
+        "role": "link",
+        "accessible_name": "1 comment",
+        "href": "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now"
+      },
+      "observation": {
+        "before": "/f/AskReddit",
+        "after": "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now",
+        "headings": ["What is a battle that you are losing right now?", "Comments"]
+      }
+    },
+    {
+      "id": "thread_open_author_profile",
+      "source": "post_thread",
+      "target": "user_profile",
+      "action": "Click the post author's username.",
+      "control": { "role": "link", "accessible_name": "FrankTheBanker76", "href": "/user/FrankTheBanker76" },
+      "observation": {
+        "before": "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now",
+        "after": "/user/FrankTheBanker76",
+        "headings": ["FrankTheBanker76", "What is a battle that you are losing right now?"]
+      }
+    },
+    {
+      "id": "profile_open_submission",
+      "source": "user_profile",
+      "target": "post_thread",
+      "action": "Click a submission title in the profile activity list.",
+      "control": {
+        "role": "link",
+        "accessible_name": "What is a battle that you are losing right now?",
+        "href": "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now"
+      },
+      "observation": {
+        "before": "/user/FrankTheBanker76",
+        "after": "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now",
+        "headings": ["What is a battle that you are losing right now?", "Comments"]
+      }
+    },
+    {
+      "id": "thread_return_to_forum",
+      "source": "post_thread",
+      "target": "forum_feed",
+      "action": "Click the forum breadcrumb above the thread.",
+      "control": { "role": "link", "accessible_name": "/f/AskReddit", "href": "/f/AskReddit" },
+      "observation": {
+        "before": "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now",
+        "after": "/f/AskReddit",
+        "headings": ["/f/AskReddit"]
+      }
+    },
+    {
+      "id": "forum_open_directory",
+      "source": "forum_feed",
+      "target": "forum_directory",
+      "action": "Click Forums in the site header while viewing a forum.",
+      "control": { "role": "link", "accessible_name": "Forums", "href": "/forums" },
+      "observation": { "before": "/f/AskReddit", "after": "/forums", "headings": ["List of forums"] }
+    },
+    {
+      "id": "directory_next_page",
+      "source": "forum_directory",
+      "target": "forum_directory",
+      "action": "Click Next at the bottom of the directory.",
+      "control": { "role": "link", "accessible_name": "Next", "href": "/forums/by_submissions/2" },
+      "observation": {
+        "before": "/forums",
+        "after": "/forums/by_submissions/2",
+        "headings": ["List of forums", "dataisbeautiful — dataisbeautiful"],
+        "effect": "The directory keeps its layout and loads a new set of forum entries. AskReddit was the first entry on page 1. dataisbeautiful was first on page 2."
+      }
+    },
+    {
+      "id": "directory_return_home",
+      "source": "forum_directory",
+      "target": "home_feed",
+      "action": "Click the Postmill logo in the site header.",
+      "control": { "role": "link", "accessible_name": "Home", "href": "/" },
+      "observation": { "before": "/forums/by_submissions/2", "after": "/", "headings": ["Featured forums"] }
+    },
+    {
+      "id": "home_submit_search",
+      "source": "home_feed",
+      "target": "search_results",
+      "action": "Enter a query in the site header search field and press Enter.",
+      "control": { "role": "textbox", "accessible_name": "Search query", "selector": "#site-nav-search" },
+      "input": { "query": "AskReddit" },
+      "observation": {
+        "before": "/",
+        "after": "/search?q=AskReddit",
+        "headings": ["Search", "43 results for AskReddit:"]
+      }
+    },
+    {
+      "id": "search_open_result",
+      "source": "search_results",
+      "target": "post_thread",
+      "action": "Click a matching submission title in the results list.",
+      "control": {
+        "role": "link",
+        "accessible_name": "Happy Birthday AskReddit!",
+        "href": "/f/AskReddit/75124/happy-birthday-askreddit"
+      },
+      "observation": {
+        "before": "/search?q=AskReddit",
+        "after": "/f/AskReddit/75124/happy-birthday-askreddit",
+        "headings": ["Happy Birthday AskReddit!", "Comments"]
+      }
+    }
+  ]
+}
