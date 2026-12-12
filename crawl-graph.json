@@ -1,0 +1,354 @@
+{
+  "application": "WebArena-Verified Reddit (Postmill)",
+  "base_url": "http://localhost:9999",
+  "start_state": "home_feed",
+  "state_rule": "Classify by visible DOM markers. Different content or directory pages can share one state.",
+  "verification": {
+    "method": "Replayed each edge in a fresh signed-out browser context and checked the destination URL, HTTP response, and visible state markers.",
+    "state_count": 6,
+    "replayed_edges": 13,
+    "edges_between_distinct_states": 11
+  },
+  "states": [
+    {
+      "id": "home_feed",
+      "name": "Home feed",
+      "example_paths": [
+        "/"
+      ]
+    },
+    {
+      "id": "forum_directory",
+      "name": "Forum directory",
+      "example_paths": [
+        "/forums",
+        "/forums/by_submissions/2",
+        "/forums/by_submissions/3",
+        "/forums/by_submissions/4"
+      ]
+    },
+    {
+      "id": "search_results",
+      "name": "Search results",
+      "example_paths": [
+        "/search?q=AskReddit"
+      ]
+    },
+    {
+      "id": "forum_feed",
+      "name": "Forum feed",
+      "example_paths": [
+        "/f/AskReddit",
+        "/f/relationship_advice",
+        "/f/dataisbeautiful",
+        "/f/aww",
+        "/f/EarthPorn",
+        "/f/baltimore"
+      ]
+    },
+    {
+      "id": "post_thread",
+      "name": "Post thread",
+      "example_paths": [
+        "/f/AskReddit/75124/happy-birthday-askreddit",
+        "/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring",
+        "/f/AskReddit/30995/what-is-a-battle-that-you-are-losing-right-now",
+        "/f/relationship_advice/25599/update-my-f23-boyfriend-m33-just-left-me-in-europe-told-me",
+        "/f/relationship_advice/132316/husband-s-coworker-f30-asking-my-husband-why-he-s-so",
+        "/f/dataisbeautiful/38985/the-effect-of-the-first-world-war-on-names-in-france-oc",
+        "/f/dataisbeautiful/18247/oc-3-years-worth-of-toddler-s-color-picking",
+        "/f/AskReddit/117487/the-great-reddit-outage-of-2023"
+      ]
+    },
+    {
+      "id": "user_profile",
+      "name": "User profile",
+      "example_paths": [
+        "/user/-eDgAR-",
+        "/user/VampiricBanghole",
+        "/user/FrankTheBanker76"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "home_feed.open_directory.forum_directory",
+      "source": "home_feed",
+      "target": "forum_directory",
+      "control": {
+        "action": "open_directory",
+        "selector": ".site-nav__link[href=\"/forums\"]",
+        "label": "Forums",
+        "address": "http://localhost:9999/forums",
+        "href": "/forums"
+      },
+      "observation": {
+        "before": "/",
+        "after": "/forums",
+        "status": 200,
+        "markers": {
+          "main h1:text-is(\"List of forums\")": "List of forums",
+          "main article a[href^=\"/f/\"]": "/f/AskReddit AskReddit"
+        }
+      }
+    },
+    {
+      "id": "home_feed.submit_search.search_results",
+      "source": "home_feed",
+      "target": "search_results",
+      "control": {
+        "action": "submit_search",
+        "selector": "form[action='/search'] #site-nav-search",
+        "label": "Search query",
+        "address": "http://localhost:9999/search?q=AskReddit",
+        "query": "AskReddit"
+      },
+      "observation": {
+        "before": "/",
+        "after": "/search?q=AskReddit",
+        "status": 200,
+        "markers": {
+          "main h1.page-heading:text-is(\"Search\")": "Search",
+          "main form[action=\"/search\"]": "Search query Search",
+          "main h2": "43 results for AskReddit:"
+        }
+      }
+    },
+    {
+      "id": "forum_directory.open_forum.forum_feed",
+      "source": "forum_directory",
+      "target": "forum_feed",
+      "control": {
+        "action": "open_forum",
+        "selector": "main article a[href^=\"/f/\"]",
+        "label": "AskReddit — AskReddit",
+        "address": "http://localhost:9999/f/AskReddit",
+        "href": "/f/AskReddit"
+      },
+      "observation": {
+        "before": "/forums",
+        "after": "/f/AskReddit",
+        "status": 200,
+        "markers": {
+          "main .forum-name-heading": "/f/AskReddit",
+          "main > nav a:text-is(\"Submissions\")": "Submissions"
+        }
+      }
+    },
+    {
+      "id": "forum_directory.next_directory_page.forum_directory",
+      "source": "forum_directory",
+      "target": "forum_directory",
+      "control": {
+        "action": "next_directory_page",
+        "selector": "main .pagination a:text-is(\"Next\")",
+        "label": "Next",
+        "address": "http://localhost:9999/forums/by_submissions/2",
+        "href": "/forums/by_submissions/2"
+      },
+      "observation": {
+        "before": "/forums",
+        "after": "/forums/by_submissions/2",
+        "status": 200,
+        "markers": {
+          "main h1:text-is(\"List of forums\")": "List of forums",
+          "main article a[href^=\"/f/\"]": "/f/dataisbeautiful dataisbeautiful"
+        }
+      }
+    },
+    {
+      "id": "forum_directory.return_home.home_feed",
+      "source": "forum_directory",
+      "target": "home_feed",
+      "control": {
+        "action": "return_home",
+        "selector": "header a[href=\"/\"]",
+        "label": "Home",
+        "address": "http://localhost:9999/",
+        "href": "/"
+      },
+      "observation": {
+        "before": "/forums",
+        "after": "/",
+        "status": 200,
+        "markers": {
+          "main > nav a[href=\"/\"]:text-is(\"Submissions\")": "Submissions",
+          "aside h1:text-is(\"Featured forums\")": "Featured forums"
+        }
+      }
+    },
+    {
+      "id": "search_results.open_search_result.post_thread",
+      "source": "search_results",
+      "target": "post_thread",
+      "control": {
+        "action": "open_search_result",
+        "selector": "main .submission__title a",
+        "label": "Happy Birthday AskReddit!",
+        "address": "http://localhost:9999/f/AskReddit/75124/happy-birthday-askreddit",
+        "href": "/f/AskReddit/75124/happy-birthday-askreddit"
+      },
+      "observation": {
+        "before": "/search?q=AskReddit",
+        "after": "/f/AskReddit/75124/happy-birthday-askreddit",
+        "status": 200,
+        "markers": {
+          "main > nav a[href^=\"/f/\"]": "/f/AskReddit",
+          "main .submission__title": "Happy Birthday AskReddit!",
+          "main h2:text-is(\"Comments\")": "Comments"
+        }
+      }
+    },
+    {
+      "id": "forum_feed.open_thread_comments.post_thread",
+      "source": "forum_feed",
+      "target": "post_thread",
+      "control": {
+        "action": "open_thread_comments",
+        "selector": "main .submission__nav a[href^=\"/f/\"]",
+        "label": "16 comments",
+        "address": "http://localhost:9999/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring",
+        "href": "/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring"
+      },
+      "observation": {
+        "before": "/f/AskReddit",
+        "after": "/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring",
+        "status": 200,
+        "markers": {
+          "main > nav a[href^=\"/f/\"]": "/f/AskReddit",
+          "main .submission__title": "Why bleaching your butthole isn’t called changing your ring tone?",
+          "main h2:text-is(\"Comments\")": "Comments"
+        }
+      }
+    },
+    {
+      "id": "forum_feed.open_thread_title.post_thread",
+      "source": "forum_feed",
+      "target": "post_thread",
+      "control": {
+        "action": "open_thread_title",
+        "selector": "main .submission__title a",
+        "label": "Why bleaching your butthole isn’t called changing your ring tone?",
+        "address": "http://localhost:9999/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring",
+        "href": "/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring"
+      },
+      "observation": {
+        "before": "/f/AskReddit",
+        "after": "/f/AskReddit/10224/why-bleaching-your-butthole-isn-t-called-changing-your-ring",
+        "status": 200,
+        "markers": {
+          "main > nav a[href^=\"/f/\"]": "/f/AskReddit",
+          "main .submission__title": "Why bleaching your butthole isn’t called changing your ring tone?",
+          "main h2:text-is(\"Comments\")": "Comments"
+        }
+      }
+    },
+    {
+      "id": "forum_feed.open_directory.forum_directory",
+      "source": "forum_feed",
+      "target": "forum_directory",
+      "control": {
+        "action": "open_directory",
+        "selector": ".site-nav__link[href=\"/forums\"]",
+        "label": "Forums",
+        "address": "http://localhost:9999/forums",
+        "href": "/forums"
+      },
+      "observation": {
+        "before": "/f/AskReddit",
+        "after": "/forums",
+        "status": 200,
+        "markers": {
+          "main h1:text-is(\"List of forums\")": "List of forums",
+          "main article a[href^=\"/f/\"]": "/f/AskReddit AskReddit"
+        }
+      }
+    },
+    {
+      "id": "forum_directory.previous_directory_page.forum_directory",
+      "source": "forum_directory",
+      "target": "forum_directory",
+      "control": {
+        "action": "previous_directory_page",
+        "selector": "main .pagination a:text-is(\"Previous\")",
+        "label": "Previous",
+        "address": "http://localhost:9999/forums",
+        "href": "/forums"
+      },
+      "observation": {
+        "before": "/forums/by_submissions/2",
+        "after": "/forums",
+        "status": 200,
+        "markers": {
+          "main h1:text-is(\"List of forums\")": "List of forums",
+          "main article a[href^=\"/f/\"]": "/f/AskReddit AskReddit"
+        }
+      }
+    },
+    {
+      "id": "post_thread.open_author_profile.user_profile",
+      "source": "post_thread",
+      "target": "user_profile",
+      "control": {
+        "action": "open_author_profile",
+        "selector": "main .submission__submitter",
+        "label": "-eDgAR-",
+        "address": "http://localhost:9999/user/-eDgAR-",
+        "href": "/user/-eDgAR-"
+      },
+      "observation": {
+        "before": "/f/AskReddit/75124/happy-birthday-askreddit",
+        "after": "/user/-eDgAR-",
+        "status": 200,
+        "markers": {
+          "main .user-nav a:text-is(\"Overview\")": "Overview",
+          "main .user-nav a:text-is(\"Submissions\")": "Submissions"
+        }
+      }
+    },
+    {
+      "id": "post_thread.return_to_forum.forum_feed",
+      "source": "post_thread",
+      "target": "forum_feed",
+      "control": {
+        "action": "return_to_forum",
+        "selector": "main > nav a[href^=\"/f/\"]",
+        "label": "/f/AskReddit",
+        "address": "http://localhost:9999/f/AskReddit",
+        "href": "/f/AskReddit"
+      },
+      "observation": {
+        "before": "/f/AskReddit/75124/happy-birthday-askreddit",
+        "after": "/f/AskReddit",
+        "status": 200,
+        "markers": {
+          "main .forum-name-heading": "/f/AskReddit",
+          "main > nav a:text-is(\"Submissions\")": "Submissions"
+        }
+      }
+    },
+    {
+      "id": "user_profile.open_profile_submission.post_thread",
+      "source": "user_profile",
+      "target": "post_thread",
+      "control": {
+        "action": "open_profile_submission",
+        "selector": "main .submission__title a",
+        "label": "The Great Reddit Outage of 2023",
+        "address": "http://localhost:9999/f/AskReddit/117487/the-great-reddit-outage-of-2023",
+        "href": "/f/AskReddit/117487/the-great-reddit-outage-of-2023"
+      },
+      "observation": {
+        "before": "/user/-eDgAR-",
+        "after": "/f/AskReddit/117487/the-great-reddit-outage-of-2023",
+        "status": 200,
+        "markers": {
+          "main > nav a[href^=\"/f/\"]": "/f/AskReddit",
+          "main .submission__title": "The Great Reddit Outage of 2023",
+          "main h2:text-is(\"Comments\")": "Comments"
+        }
+      }
+    }
+  ],
+  "skipped_actions": []
+}
